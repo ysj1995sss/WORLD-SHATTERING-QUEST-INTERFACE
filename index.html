@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rippling: The World-Shattering Quest Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes bg-animation {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0d0d1a;
+            color: #e2e8f0;
+            background-image:
+                linear-gradient(to right, #1a2a4c 1px, transparent 1px),
+                linear-gradient(to bottom, #1a2a4c 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: bg-animation 60s linear infinite;
+        }
+        h1, h2, h3, h4 { font-family: 'Orbitron', sans-serif; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        .cyber-card {
+            background-color: rgba(30, 41, 59, 0.9);
+            border: 1px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .neon-text { text-shadow: 0 0 8px #3b82f6, 0 0 15px #3b82f6; }
+        .neon-accent { text-shadow: 0 0 8px #d946ef, 0 0 15px #d946ef; }
+        .pulse-glow {
+            animation: pulse-glow 2s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(59, 130, 246, 0.4); }
+            100% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.8); }
+        }
+        @keyframes bounce-arrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+        .bounce-arrow { animation: bounce-arrow 1.5s infinite; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-12">
+
+        <!-- Header --><header class="text-center py-10">
+            <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-rose-500 mb-4 neon-text">
+                WORLD-SHATTERING QUEST INTERFACE
+            </h1>
+            <h2 class="text-xl md:text-2xl text-cyan-300">
+                Gamifying Global Productivity on Rippling's Unified Platform
+            </h2>
+            <p class="mt-4 max-w-3xl mx-auto text-gray-300 text-lg">
+                Moving beyond administrative automation to optimize the actual day-to-day human effort through Augmented Reality. Level Up Your Workforce!
+            </p>
+        </header>
+
+        <!-- Section 1: The Problem --><section class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="cyber-card p-6 rounded-xl pulse-glow">
+                <h3 class="text-2xl font-bold text-fuchsia-400 mb-4 neon-accent">The Friction of Reality</h3>
+                <p class="mb-4 text-gray-200">
+                    Current workforce management hits a "Mental Wall." Employees struggle to translate abstract quarterly goals into daily actions. Worse, logging progress requires context switching—stopping work to open an app—which destroys flow.
+                </p>
+                <div class="bg-gray-800 p-4 rounded border-l-4 border-fuchsia-500 shadow-lg">
+                    <p class="italic text-gray-300">
+                        "Employees constantly have to look away from their work and pull out a screen just to log progress, which kills flow."
+                    </p>
+                </div>
+            </div>
+            
+            <div class="cyber-card p-6 rounded-xl flex flex-col justify-center pulse-glow">
+                <h4 class="text-lg font-bold text-center text-cyan-300 mb-2">Workflow Friction Analysis</h4>
+                <div class="chart-container">
+                    <canvas id="frictionChart"></canvas>
+                </div>
+                <p class="text-sm text-center text-gray-400 mt-2">
+                    Comparison of steps required to log a single task. AR eliminates 80% of administrative friction.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 2: Bridging the Gap (LLM & Diagram) --><section class="cyber-card p-8 rounded-xl pulse-glow">
+            <h3 class="text-3xl font-bold text-center text-cyan-400 mb-8 neon-text">AI-Powered Quest Synthesis</h3>
+            <p class="text-center max-w-4xl mx-auto mb-10 text-lg text-gray-200">
+                The Quest Engine utilizes the Gemini API to instantly break down high-level goals into gamified, structured tasks, eliminating the "blank slate" barrier.
+            </p>
+
+            <!-- LLM Input Card -->
+            <div class="mb-8 p-6 bg-gray-900 rounded-lg border border-fuchsia-500 shadow-xl">
+                <h4 class="text-xl font-bold text-fuchsia-300 mb-4">Goal Input: Synthesize Your Quest!</h4>
+                <textarea id="goalInput" class="w-full h-24 p-3 mb-4 bg-gray-800 text-white rounded border border-cyan-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500" placeholder="e.g., 'Learn Python for Data Analysis' or 'Plan the Q4 Marketing Strategy'"></textarea>
+                <button id="synthesizeButton" onclick="generateQuests()" class="w-full bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white font-bold py-2 rounded shadow-lg hover:from-cyan-400 hover:to-fuchsia-500 transition duration-300">
+                    Synthesize Quest Tasks
+                </button>
+                <div id="loadingIndicator" class="hidden text-center mt-3 text-cyan-300">Processing goal...</div>
+                <pre id="outputArea" class="mt-4 p-4 bg-gray-800 border border-cyan-500 rounded text-sm overflow-x-auto text-green-400"></pre>
+            </div>
+
+            <!-- Flow Diagram (Horizontal Layout) -->
+            <h3 class="text-2xl font-bold text-center text-cyan-400 mt-12 mb-6 neon-text">Rippling Data Flow</h3>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 text-center items-stretch relative">
+                <!-- Step 1 --><div class="bg-gray-800 border-2 border-cyan-600 rounded-lg p-4 z-10 shadow-lg">
+                    <div class="text-4xl mb-2 text-cyan-200">📂</div>
+                    <h4 class="font-bold text-cyan-300">Rippling Core</h4>
+                    <p class="text-sm text-gray-400 mt-2">Manager sets "Quarterly Sales Goal" in Performance Module.</p>
+                </div>
+
+                <!-- Arrow 1 --><div class="hidden md:flex items-center justify-center text-cyan-500 text-4xl font-black bounce-arrow">
+                    &rarr;
+                </div>
+
+                <!-- Step 2 --><div class="bg-gray-800 border-2 border-fuchsia-600 rounded-lg p-4 z-10 shadow-lg">
+                    <div class="text-4xl mb-2 text-fuchsia-200">⚙️</div>
+                    <h4 class="font-bold text-fuchsia-300">Quest Engine (LLM)</h4>
+                    <p class="text-sm text-gray-400 mt-2">Converts goal to "Main Quest" with daily sub-tasks.</p>
+                </div>
+
+                <!-- Arrow 2 --><div class="hidden md:flex items-center justify-center text-fuchsia-500 text-4xl font-black bounce-arrow">
+                    &rarr;
+                </div>
+
+                <!-- Step 3 --><div class="bg-gray-800 border-2 border-rose-500 rounded-lg p-4 z-10 shadow-lg">
+                    <div class="text-4xl mb-2 text-rose-200">👓</div>
+                    <h4 class="font-bold text-rose-300">AR Overlay</h4>
+                    <p class="text-sm text-gray-400 mt-2">Displays XP/HP bars and visual task markers in real world.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The AR Experience (HUD Simulation) --><section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="cyber-card p-6 rounded-xl order-2 lg:order-1 pulse-glow">
+                <h4 class="text-lg font-bold text-center text-emerald-400 mb-2">Simulated Employee HUD</h4>
+                <div id="hudChart" class="w-full h-80"></div>
+                <p class="text-sm text-center text-gray-400 mt-2">
+                    Live visualization of the AR overlay. Completing tasks fills the XP bar (top). Neglect drains the HP bar (bottom). (Data is simulated in real-time)
+                </p>
+            </div>
+
+            <div class="cyber-card p-6 rounded-xl flex flex-col justify-center order-1 lg:order-2 pulse-glow">
+                <h3 class="text-2xl font-bold text-emerald-400 mb-4 neon-accent">Real-Time Visual Accountability</h3>
+                <p class="mb-4 text-gray-200">
+                    The AR overlay provides immediate, sensory feedback. It taps into two powerful psychological drivers:
+                </p>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <span class="text-2xl mr-3 text-cyan-300">🚀</span>
+                        <div>
+                            <strong class="text-cyan-300">Instant Gratification (XP):</strong>
+                            <p class="text-sm text-gray-400">Log progress with a voice command. Watch the XP bar burst with virtual gold particles instantly. No delay, just dopamine.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl mr-3 text-rose-400">❤️</span>
+                        <div>
+                            <strong class="text-fuchsia-400">Loss Aversion (HP):</strong>
+                            <p class="text-sm text-gray-400">If a compliance task is forgotten, the Health Bar visually dips. This "nudge" is far more urgent than an email notification.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 4: Strategic Outcomes --><section class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="cyber-card p-6 rounded-xl pulse-glow">
+                <h3 class="text-2xl font-bold text-fuchsia-400 mb-4 neon-accent">Driving Operational Excellence</h3>
+                <p class="mb-4 text-gray-200">
+                    The WSQI isn't a toy; it's a strategic engine. It fundamentally shifts the metrics of employee performance.
+                </p>
+                <ul class="list-disc pl-5 space-y-2 text-gray-300">
+                    <li><strong class="text-cyan-300">Maximized Flow:</strong> Employees stay in "Deep Work" states without device distractions.</li>
+                    <li><strong class="text-fuchsia-300">Continuous Data:</strong> HR gets granular insights into *daily* habits, not just quarterly results.</li>
+                    <li><strong class="text-rose-300">Global Uniformity:</strong> A universal visual language (bars, gold, quests) that transcends language barriers for international teams.</li>
+                </ul>
+            </div>
+
+            <div class="cyber-card p-6 rounded-xl flex flex-col justify-center pulse-glow">
+                <h4 class="text-lg font-bold text-center text-purple-300 mb-2">Operational Impact Projection</h4>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <p class="text-sm text-center text-gray-400 mt-2">
+                    Comparing traditional performance management vs. WSQI enabled workforce.
+                </p>
+            </div>
+        </section>
+
+        <!-- Conclusion --><footer class="text-center py-12 bg-gray-900 rounded-xl border border-gray-800 shadow-xl">
+            <h3 class="text-3xl font-bold text-white mb-4">The Future of Work is Now.</h3>
+            <p class="max-w-2xl mx-auto text-gray-400 mb-6">
+                Rippling has solved the system-level complexity. The World-Shattering Quest Interface optimizes the human element, turning every employee into a motivated adventurer.
+            </p>
+            <div class="inline-block bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white px-10 py-4 rounded-full font-bold text-xl shadow-lg shadow-purple-500/50 hover:from-cyan-400 hover:to-fuchsia-500 transition duration-300 pulse-button">
+                INITIATE QUEST
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Gemini API Configuration
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        let currentXP = 420;
+        let currentHP = 85;
+
+        // Utility function to wrap labels > 16 chars
+        function processLabels(labels) {
+            return labels.map(label => {
+                if (label.length > 16) {
+                    const words = label.split(' ');
+                    const lines = [];
+                    let currentLine = words[0];
+
+                    for (let i = 1; i < words.length; i++) {
+                        if ((currentLine + " " + words[i]).length <= 16) {
+                            lines.push(currentLine);
+                            currentLine = words[i];
+                        } else {
+                            lines.push(currentLine);
+                            currentLine = words[i];
+                        }
+                    }
+                    lines.push(currentLine);
+                    return lines;
+                }
+                return label;
+            });
+        }
+
+        // Common Chart Options including Tooltip Configuration
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#e2e8f0' }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleColor: '#3b82f6',
+                    bodyColor: '#e2e8f0',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1,
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                                return label.join(' ');
+                            } else {
+                                return label;
+                            }
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+            }
+        };
+
+        // --- LLM Feature: Generate Quests ---
+        async function generateQuests() {
+            const goalInput = document.getElementById('goalInput').value;
+            const outputArea = document.getElementById('outputArea');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            
+            if (!goalInput) {
+                outputArea.textContent = "Error: Please enter a goal to synthesize.";
+                return;
+            }
+
+            loadingIndicator.classList.remove('hidden');
+            outputArea.textContent = '';
+            
+            const userQuery = `Break down the following long-term goal into an array of 5 actionable tasks suitable for a gamified to-do list application (like Habitica). The tasks must be divided into three types: 'Daily' (recurring task), 'Habit' (a behavior to track), and 'To-Do' (a one-time task). Goal: "${goalInput}"`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: "You are a 'Quest Engine' that converts goals into structured gamified tasks. Respond only with a JSON array." }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "taskType": { "type": "STRING", "enum": ["Daily", "Habit", "To-Do"] },
+                                "description": { "type": "STRING" },
+                                "xp_value": { "type": "NUMBER" }
+                            },
+                            "propertyOrdering": ["taskType", "description", "xp_value"]
+                        }
+                    }
+                }
+            };
+            
+            let attempts = 0;
+            const maxAttempts = 5;
+            let delay = 1000; 
+
+            while (attempts < maxAttempts) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                         throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    const candidate = result.candidates?.[0];
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const jsonText = candidate.content.parts[0].text;
+                        const parsedJson = JSON.parse(jsonText);
+                        
+                        let formattedOutput = `// Synthesized Quests for: ${goalInput}\n\n`;
+                        
+                        parsedJson.forEach(task => {
+                            formattedOutput += `[${task.taskType.toUpperCase()}]\n`;
+                            formattedOutput += `Goal: ${task.description}\n`;
+                            formattedOutput += `Reward: ${task.xp_value} XP + Gold\n`;
+                            formattedOutput += `---------------------------------\n`;
+                        });
+                        
+                        outputArea.textContent = formattedOutput;
+                        loadingIndicator.classList.add('hidden');
+                        return;
+
+                    } else {
+                        outputArea.textContent = "Error: Model returned an empty or invalid response.";
+                    }
+                } catch (error) {
+                    console.error("API Call Error:", error);
+                    attempts++;
+                    if (attempts < maxAttempts) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; 
+                    } else {
+                        outputArea.textContent = `Error: Failed to synthesize quest after ${maxAttempts} attempts.`;
+                        loadingIndicator.classList.add('hidden');
+                    }
+                }
+            }
+        }
+
+
+        // --- Chart 1: Friction Analysis (Bar Chart) ---
+        const frictionCtx = document.getElementById('frictionChart').getContext('2d');
+        const frictionLabels = ['Unlock Device', 'Locate App', 'Navigate UI', 'Log Progress', 'Total Seconds'];
+        const frictionProcessed = processLabels(frictionLabels);
+
+        new Chart(frictionCtx, {
+            type: 'bar',
+            data: {
+                labels: frictionProcessed,
+                datasets: [
+                    {
+                        label: 'Standard Mobile App',
+                        data: [2, 3, 5, 5, 15],
+                        backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                        borderColor: '#ef4444',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'WSQI (AR Gesture)',
+                        data: [0, 0, 0, 1, 1],
+                        backgroundColor: 'rgba(52, 211, 153, 0.8)',
+                        borderColor: '#34d399',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                ...commonOptions,
+                animation: { duration: 1500, easing: 'easeInOutQuad' },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        title: { display: true, text: 'Seconds', color: '#94a3b8' },
+                        ticks: { color: '#94a3b8' }, 
+                        grid: { color: '#334155' }
+                    },
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                }
+            }
+        });
+
+        // --- Chart 2: AR HUD Simulation (Plotly Indicators) ---
+        // Initial Plotly Data Structure
+        let hudData = [
+            {
+                type: "indicator",
+                mode: "number+gauge+delta",
+                value: currentXP,
+                delta: { reference: 350, position: "top", suffix: " XP" }, // Reference set lower for visual growth
+                domain: { x: [0.25, 0.75], y: [0.6, 1] },
+                title: { text: "<b>QUEST EXPERIENCE</b><br><span style='font-size:0.8em;color:gray'>Level Progress</span>", font: { color: "#0ea5e9", size: 14 } },
+                gauge: {
+                    shape: "bullet",
+                    axis: { range: [0, 500], visible: false },
+                    bar: { color: "#0ea5e9", thickness: 0.75 },
+                    bgcolor: "#1e293b",
+                    steps: [ { range: [0, 500], color: "#0f172a" } ]
+                }
+            },
+            {
+                type: "indicator",
+                mode: "number+gauge+delta",
+                value: currentHP,
+                delta: { reference: 90, position: "top", suffix: "% HP" }, // Reference set higher for visual dip
+                domain: { x: [0.25, 0.75], y: [0, 0.4] },
+                title: { text: "<b>AVATAR HEALTH</b><br><span style='font-size:0.8em;color:gray'>Compliance Status</span>", font: { color: "#ec4899", size: 14 } },
+                gauge: {
+                    shape: "bullet",
+                    axis: { range: [0, 100], visible: false },
+                    bar: { color: "#ec4899", thickness: 0.75 },
+                    bgcolor: "#1e293b",
+                    steps: [ { range: [0, 100], color: "#0f172a" } ],
+                    threshold: {
+                        line: { color: "red", width: 2 },
+                        thickness: 1,
+                        value: 20
+                    }
+                }
+            }
+        ];
+
+        const hudLayout = {
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            margin: { t: 30, b: 30, l: 30, r: 30 },
+            font: { color: "#e2e8f0", family: "Orbitron" }
+        };
+
+        const hudConfig = { responsive: true, displayModeBar: false };
+        Plotly.newPlot('hudChart', hudData, hudLayout, hudConfig);
+
+        // Dynamic HUD Update Function
+        function updateHUD() {
+            // Simulate XP gain (Task completion)
+            currentXP = Math.min(500, currentXP + Math.floor(Math.random() * 20));
+            // Simulate HP flux (Compliance status/Habit adherence)
+            currentHP = Math.max(0, currentHP + Math.floor(Math.random() * 5) - 2);
+
+            // Update data array
+            hudData[0].value = currentXP;
+            hudData[1].value = currentHP;
+
+            // Update Plotly chart
+            Plotly.update('hudChart', hudData, hudLayout, hudConfig);
+            
+            // If XP maxed, reset for next level visualization
+            if (currentXP >= 500) {
+                currentXP = 100;
+                // Add visual reset or level up indicator here if this was a full app
+            }
+        }
+
+        // Set interval to update HUD dynamically (simulating live data)
+        setInterval(updateHUD, 2000); // Updates every 2 seconds
+
+
+        // --- Chart 3: Strategic Impact (Radar Chart) ---
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        const radarLabels = ['Deep Work Flow', 'Data Granularity', 'Global Alignment', 'Employee Engagement', 'Admin Automation'];
+        const radarProcessed = processLabels(radarLabels);
+
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: radarProcessed,
+                datasets: [{
+                    label: 'Standard Rippling',
+                    data: [65, 70, 75, 60, 90],
+                    fill: true,
+                    backgroundColor: 'rgba(148, 163, 184, 0.3)',
+                    borderColor: '#94a3b8',
+                    pointBackgroundColor: '#94a3b8',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#94a3b8'
+                }, {
+                    label: 'Rippling + WSQI',
+                    data: [95, 98, 95, 90, 95],
+                    fill: true,
+                    backgroundColor: 'rgba(34, 211, 238, 0.2)',
+                    borderColor: '#22d3ee',
+                    pointBackgroundColor: '#22d3ee',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#22d3ee'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                animation: { duration: 1500, easing: 'easeInOutQuart' },
+                scales: {
+                    r: {
+                        angleLines: { color: '#334155' },
+                        grid: { color: '#334155' },
+                        pointLabels: { color: '#e2e8f0', font: { size: 12 } },
+                        ticks: { display: false, backdropColor: 'transparent' }
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
